@@ -1,0 +1,26 @@
+# Development files
+.git/**
+.gitignore
+.vscode/**
+.agent/**
+
+# Test files
+test/**
+*.test.js
+
+# Build artifacts
+*.vsix
+[Content_Types].xml
+extension.vsixmanifest
+
+# Node.js
+node_modules/**
+package-lock.json
+
+# Documentation (optional - uncomment if you want to exclude)
+# README.md
+
+# Misc
+*.log
+.DS_Store
+Thumbs.db

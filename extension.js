@@ -406,30 +406,19 @@ function activate(context) {
     // ============================================
 
     // Create 5 profile slot buttons with different colors
+    // Using lower priority (100-104) to avoid conflicts with Antigravity Quota Watcher
     const profileButtons = [];
     for (let i = 0; i < NUM_SLOTS; i++) {
-        const btn = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 1000 - i);
+        const btn = vscode.window.createStatusBarItem(
+            `antigravity-switcher.slot${i}`,
+            vscode.StatusBarAlignment.Left,
+            100 + i
+        );
         btn.command = `antigravity-switcher.slotAction${i}`;
         btn.tooltip = `Profile Slot ${i + 1}`;
         profileButtons.push(btn);
         context.subscriptions.push(btn);
     }
-
-    // Save button (+ icon)
-    const saveButton = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 1000 - NUM_SLOTS);
-    saveButton.text = '$(add)';
-    saveButton.tooltip = 'Save current session as a new profile';
-    saveButton.command = 'antigravity-switcher.saveProfile';
-    saveButton.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
-    context.subscriptions.push(saveButton);
-
-    // Delete button (trash icon)
-    const deleteButton = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 1000 - NUM_SLOTS - 1);
-    deleteButton.text = '$(trash)';
-    deleteButton.tooltip = 'Delete a profile';
-    deleteButton.command = 'antigravity-switcher.deleteProfile';
-    deleteButton.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
-    context.subscriptions.push(deleteButton);
 
     /**
      * Update all profile buttons based on current profiles
@@ -461,18 +450,13 @@ function activate(context) {
                     btn.color = color;
                     btn.backgroundColor = undefined;
                 }
+                btn.show();
             } else {
-                // Empty slot - grayed out
-                btn.text = `$(circle-slash) ${slotNum}`;
-                btn.tooltip = `Slot ${slotNum} is empty - Click + to save`;
-                btn.color = new vscode.ThemeColor('disabledForeground');
-                btn.backgroundColor = undefined;
+                // Empty slot - hide instead of showing grayed out
+                btn.hide();
+                continue;
             }
-            btn.show();
         }
-
-        saveButton.show();
-        deleteButton.show();
     }
 
     // Register slot action commands
@@ -511,7 +495,7 @@ function activate(context) {
             } else {
                 // Empty slot - prompt to save
                 vscode.window.showInformationMessage(
-                    `Slot ${slotNum + 1} is empty. Click the + button to save your current session.`
+                    `Slot ${slotNum + 1} is empty. Use command palette (Ctrl+Shift+P) to save a profile.`
                 );
             }
         });
